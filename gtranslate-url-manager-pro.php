@@ -1,11 +1,11 @@
 <?php
 /**
  * Plugin Name: GTranslate URL Manager Pro
- * Plugin URI: https://yourwebsite.com
+ * Plugin URI: https://github.com/developersakibur/gtranslate-url-manager-pro
  * Description: Manages GTranslate language URLs for ALL languages with custom translation override support
  * Version: 2.3.0
- * Author: Your Name
- * Author URI: https://yourwebsite.com
+ * Author: devsr
+ * Author URI: https://github.com/developersakibur/gtranslate-url-manager-pro
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: gtranslate-url-manager-pro
