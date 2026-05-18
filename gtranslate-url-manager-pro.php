@@ -5,7 +5,7 @@
  * Description: Manages GTranslate language URLs for ALL languages with custom translation override support
  * Version: 2.3.0
  * Author: devsr
- * Author URI: https://github.com/developersakibur/gtranslate-url-manager-pro
+ * Author URI: https://github.com/developersakibur/
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: gtranslate-url-manager-pro
