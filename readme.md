@@ -78,6 +78,12 @@ The plugin is "smart." If you provide a custom translation for some languages bu
 
 ## 📝 Changelog
 
+### Version 2.3.0
+- ✅ **New Feature:** Enhanced Snippet Generator with Live Preview.
+- ✅ Added multi-language input fields in the generator for easier custom translation management.
+- ✅ Improved clipboard copy logic with fallback for older browsers.
+- ✅ Bumped version to 2.3.0.
+
 ### Version 2.2.1
 - ✅ **Fixed Critical Bug:** Prevented character stripping on paths starting with 2-letter patterns (e.g., `/academics/`).
 - ✅ Refined .htaccess and JS Regex logic.

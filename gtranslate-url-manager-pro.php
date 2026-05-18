@@ -3,7 +3,7 @@
  * Plugin Name: GTranslate URL Manager Pro
  * Plugin URI: https://yourwebsite.com
  * Description: Manages GTranslate language URLs for ALL languages with custom translation override support
- * Version: 2.2.1
+ * Version: 2.3.0
  * Author: Your Name
  * Author URI: https://yourwebsite.com
  * License: GPL v2 or later
@@ -235,29 +235,104 @@ EOT;
             <hr>
 
             <h2>Snippet Generator (Copy & Paste)</h2>
-            <p>Use this HTML snippet to apply custom translations. If a specific <code>data-</code> attribute is missing, the plugin will automatically use GTranslate's default translation for that language.</p>
+            <p>Enter your translations below to generate a custom translation snippet. This prevents GTranslate from automatically translating these elements and uses your specific text instead.</p>
             
-            <div style="background: #f0f0f1; padding: 20px; border: 1px solid #c3c4c7; border-radius: 4px;">
-                <code id="gt-snippet">
+            <div style="background: #fff; padding: 20px; border: 1px solid #c3c4c7; border-radius: 4px; margin-bottom: 20px;">
+                <table class="form-table">
+                    <tr>
+                        <th scope="row"><label for="gt-orig-text">Original/Default Text</label></th>
+                        <td>
+                            <input type="text" id="gt-orig-text" class="regular-text" placeholder="e.g., Hello World" oninput="updateSnippetPreview()">
+                        </td>
+                    </tr>
+                </table>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; margin-top: 10px;">
                     <?php
                     $langs = array_map('trim', explode(',', $languages_str));
-                    $data_attrs = '';
-                    foreach ($langs as $l) {
-                        $data_attrs .= ' data-' . esc_attr($l) . '="..."';
-                    }
-                    echo htmlspecialchars('<span class="custom-translate"' . $data_attrs . '>Your Text</span>');
-                    ?>
-                </code>
-                <p><button type="button" class="button" onclick="copySnippet()">Copy Snippet</button></p>
+                    foreach ($langs as $l): ?>
+                        <div>
+                            <label style="display: block; font-weight: 600; margin-bottom: 5px;" for="gt-lang-<?php echo esc_attr($l); ?>">
+                                Language: <?php echo esc_html(strtoupper($l)); ?>
+                            </label>
+                            <textarea id="gt-lang-<?php echo esc_attr($l); ?>" class="large-text" rows="2" placeholder="Translation for <?php echo esc_attr($l); ?>..." oninput="updateSnippetPreview()"></textarea>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
+            <div style="background: #f0f0f1; padding: 20px; border: 1px solid #c3c4c7; border-radius: 4px;">
+                <label style="display: block; font-weight: 600; margin-bottom: 10px;">Live Preview:</label>
+                <code id="gt-snippet" style="display: block; white-space: pre-wrap; word-break: break-all; margin-bottom: 15px;">&lt;span class="custom-translate"&gt;Your Text&lt;/span&gt;</code>
+                <p><button type="button" class="button button-primary" onclick="copySnippet()">Copy Snippet</button></p>
             </div>
 
             <script>
-            function copySnippet() {
-                const text = document.getElementById('gt-snippet').textContent;
-                navigator.clipboard.writeText(text).then(() => {
-                    alert('Snippet copied to clipboard!');
+            function updateSnippetPreview() {
+                const originalText = document.getElementById('gt-orig-text').value || 'Your Text';
+                const langs = <?php echo json_encode($langs); ?>;
+                let dataAttrs = '';
+                
+                langs.forEach(lang => {
+                    const el = document.getElementById('gt-lang-' + lang);
+                    if (el && el.value.trim() !== '') {
+                        // Escape double quotes for the data attribute
+                        const safeVal = el.value.replace(/"/g, '&quot;');
+                        dataAttrs += ' data-' + lang + '="' + safeVal + '"';
+                    }
                 });
+                
+                const snippet = '<span class="custom-translate"' + dataAttrs + '>' + originalText + '</span>';
+                document.getElementById('gt-snippet').textContent = snippet;
             }
+
+            function copySnippet() {
+                const snippetElement = document.getElementById('gt-snippet');
+                const text = snippetElement.innerText || snippetElement.textContent;
+                
+                // Try modern clipboard API first
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        alert('Snippet copied to clipboard!');
+                    }).catch(err => {
+                        console.error('Modern copy failed:', err);
+                        fallbackCopy(text);
+                    });
+                } else {
+                    fallbackCopy(text);
+                }
+            }
+
+            function fallbackCopy(text) {
+                try {
+                    const textArea = document.createElement("textarea");
+                    textArea.value = text;
+                    
+                    // Style to keep it hidden but part of DOM
+                    textArea.style.position = "fixed";
+                    textArea.style.left = "-9999px";
+                    textArea.style.top = "0";
+                    document.body.appendChild(textArea);
+                    
+                    textArea.focus();
+                    textArea.select();
+                    
+                    const successful = document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    
+                    if (successful) {
+                        alert('Snippet copied to clipboard!');
+                    } else {
+                        throw new Error('execCommand failed');
+                    }
+                } catch (err) {
+                    console.error('Fallback copy failed:', err);
+                    alert('Failed to copy. Please select the text manually.');
+                }
+            }
+            
+            // Initialize preview
+            document.addEventListener('DOMContentLoaded', updateSnippetPreview);
             </script>
         </div>
         <?php
@@ -271,7 +346,7 @@ EOT;
             'gtranslate-url-manager-pro',
             plugin_dir_url(__FILE__) . 'gtranslate-url-manager-pro.js',
             array(),
-            '2.2.1',
+            '2.3.0',
             true
         );
 
